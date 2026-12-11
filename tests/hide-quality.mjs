@@ -1,0 +1,16 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const EXT = process.argv[2];
+const PAGE = `<html><body><button data-a-target="bits-button" id="b">Bits</button><button data-a-target="follow-button" id="f">Follow</button></body></html>`;
+const ctx = await chromium.launchPersistentContext('/tmp/hq' + Date.now(), { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+await ctx.route(/twitch\.tv/, (r) => r.fulfill({ contentType: 'text/html', body: PAGE }));
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/manifest.json`);
+await pg.evaluate(() => chrome.storage.local.set({ levelerSettings: { hide: { bits: true }, quality: '720p60' } }));
+const p = await ctx.newPage(); await p.goto('https://www.twitch.tv/x'); await p.waitForTimeout(800);
+const vis = (i) => p.evaluate((i) => getComputedStyle(document.getElementById(i)).display, i);
+const q = await p.evaluate(() => localStorage.getItem('video-quality'));
+console.log('bits', await vis('b'), '(want none) follow', await vis('f'), '(want inline-block) quality', q);
+await pg.evaluate(() => chrome.storage.local.set({ levelerSettings: { hide: {}, quality: 'auto' } })); await p.waitForTimeout(400);
+console.log('after off: bits', await vis('b'), 'quality key', await p.evaluate(() => localStorage.getItem('video-quality')), '(want null)');
+await ctx.close();

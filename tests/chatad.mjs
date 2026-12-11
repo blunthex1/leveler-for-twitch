@@ -1,0 +1,12 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const EXT = process.argv[2];
+const PAGE = `<html><body><div class="chat-shell chat-shell__expanded"><div class="flex"><div id="ad" style="transition:max-height .5s;max-height:340px"><div style="visibility:visible"><div class="tw-aspect"><div><video></video></div></div></div></div><div id="chat">chat</div></div></div></body></html>`;
+const ctx = await chromium.launchPersistentContext('/tmp/ca' + Date.now(), { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+await ctx.route(/twitch\.tv/, (r) => r.fulfill({ contentType: 'text/html', body: PAGE }));
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/manifest.json`);
+await pg.evaluate(() => chrome.storage.local.set({ levelerSettings: { hide: { chatad: true } } }));
+const p = await ctx.newPage(); await p.goto('https://www.twitch.tv/x'); await p.waitForTimeout(800);
+console.log('ad display', await p.evaluate(() => getComputedStyle(document.getElementById('ad')).display), '(none) chat', await p.evaluate(() => getComputedStyle(document.getElementById('chat')).display), '(block)');
+await ctx.close();

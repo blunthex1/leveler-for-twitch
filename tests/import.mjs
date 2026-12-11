@@ -1,0 +1,13 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const EXT = process.argv[2];
+const ctx = await chromium.launchPersistentContext('/tmp/imp' + Date.now(), { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/popup.html`); await pg.waitForTimeout(300);
+await pg.locator('#file').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ leveler: 1, settings: { boost: 6, quality: '480p', hide: { login: true, bogus: true } } })) });
+await pg.waitForTimeout(300);
+const r = await pg.evaluate(() => chrome.storage.local.get('levelerSettings'));
+console.log(JSON.stringify(r.levelerSettings.boost), r.levelerSettings.quality, r.levelerSettings.hide.login, 'bogus' in r.levelerSettings.hide, await pg.textContent('#msg'));
+await pg.locator('#file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from('{"x":1}') }); await pg.waitForTimeout(300);
+console.log(await pg.textContent('#msg'));
+await ctx.close();

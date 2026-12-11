@@ -1,0 +1,29 @@
+/* Each rule only applies when its switch is on (html[tl-…]). Selectors use Twitch's data-a-target / data-test-selector
+   hooks and aria labels, which change far less than its generated class names. */
+html[tl-bits] [data-a-target="bits-button"], html[tl-bits] [data-test-selector="bits-button"], html[tl-bits] .top-nav__menu [data-a-target="top-nav-get-bits-button"] { display: none !important; }
+html[tl-points] .community-points-summary, html[tl-points] [data-test-selector="community-points-summary"] { display: none !important; }
+html[tl-subscribe] [data-a-target="subscribe-button"], html[tl-subscribe] [data-test-selector="subscribe-button__dropdown"] { display: none !important; }
+html[tl-gift] [data-test-selector="gift-button"], html[tl-gift] [data-a-target="gift-button"], html[tl-gift] [data-test-selector="gift-button-wrapper"] { display: none !important; }
+html[tl-follow] [data-a-target="follow-button"], html[tl-follow] [data-a-target*="follow-button"], html[tl-follow] [data-test-selector*="follow"][data-test-selector*="button"], html[tl-follow] button[aria-label^="Follow"], html[tl-follow] button[aria-label^="Unfollow"], html[tl-follow] [data-a-target*="follow-game"], html[tl-follow] [data-a-target="unfollow-button"], html[tl-follow] [data-a-target="notifications-button"] { display: none !important; }
+html[tl-clip] [data-a-target="player-clip-button"], html[tl-clip] [data-a-target="clips-button"], html[tl-clip] button[aria-label="Clip"] { display: none !important; }
+html[tl-raids] [data-test-selector="raid-banner"], html[tl-raids] [data-a-target="raid-banner"] { display: none !important; }
+html[tl-prime] .top-nav__prime, html[tl-prime] [data-a-target="try-prime-button"], html[tl-prime] [data-a-target="turbo-button"] { display: none !important; }
+html[tl-recommended] [data-test-selector="side-nav-card"][data-a-target*="recommended" i], html[tl-recommended] .recommended-channels, html[tl-recommended] [aria-label="Recommended Channels"] { display: none !important; }
+html[tl-chat] [data-test-selector="chat-room-component-layout"], html[tl-chat] .chat-shell, html[tl-chat] .right-column { display: none !important; }
+html[tl-sidebar] #side-nav, html[tl-sidebar] .side-nav, html[tl-sidebar] [data-test-selector="side-nav"], html[tl-sidebar] [data-a-target="side-nav"], html[tl-sidebar] nav[aria-label="Followed Channels"], html[tl-sidebar] nav[aria-label="Recommended Channels"] { display: none !important; }
+html[tl-overlay] .extension-container, html[tl-overlay] .extension-view__iframe, html[tl-overlay] .extensions-dock__layout, html[tl-overlay] .extensions-video-overlay-size-container, html[tl-overlay] .extensions-dock-card, html[tl-overlay] [class*="extensions-dock"], html[tl-overlay] [class*="extension-view"], html[tl-overlay] [data-test-selector="extension-overlay"] { display: none !important; }
+html[tl-highlights] .community-highlight-stack__card, html[tl-highlights] .community-highlight-stack__backlog-card, html[tl-highlights] .community-highlight, html[tl-highlights] [class*="community-highlight"], html[tl-highlights] [data-test-selector*="community-highlight"] { display: none !important; }
+html[tl-login] [data-a-target="login-button"], html[tl-login] [data-a-target="signup-button"], html[tl-login] [data-test-selector="login-button"], html[tl-login] [data-test-selector="signup-button"] { display: none !important; }
+[tl-gone] { display: none !important; }
+html[tl-tips] [data-test-selector="chat-private-callout-queue__callout-container"], html[tl-tips] [data-test-selector^="chat-private-callout"], html[tl-tips] [class*="ScCalloutMessage"], html[tl-tips] .animated-emotes-callout__image { display: none !important; }
+html[tl-igdb] a[href*="igdb.com"] { display: none !important; }
+html[tl-header][tl-watch] nav[data-a-target="top-nav-container"], html[tl-header][tl-watch] [data-a-target="top-nav-container"] { height: 0 !important; min-height: 0 !important; overflow: hidden !important; padding: 0 !important; border: 0 !important; }
+html[tl-chatad] .chat-shell div[style*="max-height"]:has(video), html[tl-chatad] .chat-shell .tw-aspect, html[tl-chatad] .chat-shell div:has(> .tw-aspect) { display: none !important; }
+/* home page carousel (headliner ad and featured streams); early.js also stops the video inside it */
+html[tl-homeCarousel] [data-a-target="front-page-carousel"] { display: none !important; }
+
+/* while Leveler opens the user menu to switch 'Hide Labeled Content' off, the pop-up is not shown */
+html[tl-probe] [data-popper-placement] { opacity: 0 !important; pointer-events: none !important; }
+
+/* the sort list is used invisibly while the extension picks the sort (html[tl-probe]) */
+html[tl-probe] #browse-sort-drop-down-list, html[tl-probe] [role="listbox"] { opacity: 0 !important; pointer-events: none !important; }

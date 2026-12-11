@@ -1,0 +1,16 @@
+import { build } from '/opt/npm-tools/node_modules/esbuild/lib/main.js';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import sharpPkg from '/opt/npm-tools/node_modules/sharp/dist/index.cjs';
+const root = new URL('..', import.meta.url).pathname;
+rmSync(root + 'dist', { recursive: true, force: true }); mkdirSync(root + 'dist/icons', { recursive: true });
+const o = { bundle: true, format: 'iife', target: ['chrome111'], legalComments: 'none', logLevel: 'warning' };
+await build({ ...o, entryPoints: [root + 'src/audio.js'], outfile: root + 'dist/audio.js' });
+await build({ ...o, entryPoints: [root + 'src/early.js'], outfile: root + 'dist/early.js' });
+await build({ ...o, entryPoints: [root + 'src/popup.js'], outfile: root + 'dist/popup.js' });
+for (const f of ['popup.html', 'popup.css', 'hide.css']) cpSync(root + 'src/' + f, root + 'dist/' + f);
+cpSync(root + 'manifest.json', root + 'dist/manifest.json');
+cpSync(root + 'README.md', root + 'dist/README.md');
+const sharp = sharpPkg;
+for (const s of [16, 32, 48, 128]) await sharp(root + 'src/icons/icon.svg', { density: Math.max(72, s * 9) }).resize(s, s).png().toFile(root + `dist/icons/icon${s}.png`);
+for (const s of [16, 32]) await sharp(root + 'src/icons/toolbar.svg', { density: Math.max(72, s * 9) }).resize(s, s).png().toFile(root + `dist/icons/toolbar${s}.png`);
+console.log('built dist/');

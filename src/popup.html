@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+<title>Leveler for Twitch</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><h1>Leveler for Twitch</h1><span id="v"></span></header>
+<nav class="tabs" id="tabs"><button data-tab="audio">Audio</button><button data-tab="player">Player</button><button data-tab="browse">Browse</button><button data-tab="hide">Hide</button><button data-tab="tools">Tools</button></nav>
+<section data-panel="audio">
+<label class="row"><span><b>Start streams at 100% volume</b><small>Works on its own, separate from the settings below. Applies when a page loads</small></span><input type="checkbox" id="fullVolume"></label>
+<label class="row"><span><b>Even out the volume</b><small>Quiets loud moments, lifts quiet ones</small></span><input type="checkbox" id="enabled"></label>
+<div class="row"><span><b>Strength</b></span><span class="seg" id="strength">
+  <label><input type="radio" name="strength" value="light">Light</label>
+  <label><input type="radio" name="strength" value="medium">Medium</label>
+  <label><input type="radio" name="strength" value="strong">Strong</label></span></div>
+<label class="row"><span><b>Auto volume</b><small>Slowly turns quiet streams up and loud ones down</small></span><input type="checkbox" id="autoVolume"></label>
+<div class="row col sub" id="autoLimits"><span><b>Most it may turn up</b> <output id="autoMaxOut"></output></span>
+  <input type="range" id="autoMax" min="0" max="24" step="1">
+  <span><b>Most it may turn down</b> <output id="autoMinOut"></output></span>
+  <input type="range" id="autoMin" min="-24" max="0" step="1"></div>
+<div class="row col"><span><b>Boost</b> <output id="boostOut"></output><small>Above or below 100%, for streams that are too quiet or too loud</small></span>
+  <input type="range" id="boost" min="-24" max="24" step="1"></div>
+</section>
+<section data-panel="player" hidden>
+<label class="row"><span><b>Accept the mature warning</b><small>Presses "Start Watching" on mature streams for you, each time Twitch asks</small></span><input type="checkbox" id="autoMature"></label>
+<div class="row col"><span><b>Left bar</b><small>Collapse keeps the narrow icon strip</small></span><select id="sidebar"></select></div>
+<label class="row"><span><b>Auto theatre mode</b><small>Opens streams in theatre mode</small></span><input type="checkbox" id="autoTheatre"></label>
+<label class="row"><span><b>Auto unmute</b><small>Clicks Twitch's "Click to unmute" for you. Browsers may refuse until you've clicked on the page</small></span><input type="checkbox" id="autoUnmute"></label>
+<div class="row col"><span><b>Stream quality</b><small>Applies when a stream loads or reloads</small></span><select id="quality"></select></div>
+</section>
+<section data-panel="browse" hidden>
+<label class="row"><span><b>Show labeled content</b><small>Turns off Twitch's "Hide Labeled Content" switch (user menu) for you, once a day; reloads the page once if it had to change it</small></span><input type="checkbox" id="showLabeled"></label>
+<div class="row col"><span><b>Sort by</b><small>Picks this in the "Sort by" list on category pages, on each new page</small></span><select id="sort"></select></div>
+<div class="row col"><span><b>Language filter</b><small>Ticks these in the "Language" filter on category pages, once (and again if your browser wipes Twitch's site data). None ticked = off</small></span><div id="languages" class="langs"></div></div>
+</section>
+<section data-panel="hide" hidden>
+<div class="row col" id="hide"></div>
+</section>
+<section data-panel="tools" hidden>
+<div class="row"><span><b>Popup color</b><small>The purple used in this window (dark theme)</small></span><select id="accent"></select></div>
+<div class="row"><span><b>Settings file</b><small>Save or load all your settings</small></span><span class="btns"><button id="export">Export</button><button id="import">Import</button><input type="file" id="file" accept="application/json,.json" hidden></span></div>
+<p class="note" id="msg" hidden></p>
+<h2 class="sec">Checks</h2>
+<p class="note flat">Each check runs on the page you have open and shows what it found, step by step, with a Copy button. Send the details if something does not work.</p>
+<div class="row col"><div class="lab"><span><b>Volume check</b><small id="voSum">Shows what Twitch has saved for volume and what the player is doing on the open stream</small></span><span class="btns"><button id="voNow" type="button">Run</button></span></div>
+<div id="voBox" hidden><pre id="voRes"></pre><button id="voCopy" type="button">Copy details</button></div></div>
+<div class="row col"><div class="lab"><span><b>Storage check</b><small id="stSum">Read-only: lists the volume entries this site keeps in its site data</small></span><span class="btns"><button id="stNow" type="button">Run</button></span></div>
+<div id="stBox" hidden><pre id="stRes"></pre><button id="stCopy" type="button">Copy details</button></div></div>
+<div class="row col"><div class="lab"><span><b>Sort check</b><small id="soSum">Runs it on the open category page and shows each step</small></span><span class="btns"><button id="soNow" type="button">Run</button></span></div>
+<div id="soBox" hidden><pre id="soRes"></pre><button id="soCopy" type="button">Copy details</button></div></div>
+<div class="row col"><div class="lab"><span><b>Language filter check</b><small id="lgSum">Runs it on the open category page and shows each step</small></span><span class="btns"><button id="lgNow" type="button">Run</button></span></div>
+<div id="lgBox" hidden><pre id="lgRes"></pre><button id="lgCopy" type="button">Copy details</button></div></div>
+<div class="row col"><div class="lab"><span><b>Labeled-content check</b><small id="labSum">Runs the check on the open Twitch tab and shows each step</small></span><span class="btns"><button id="labNow" type="button">Run</button></span></div>
+<div id="labBox" hidden><pre id="labRes"></pre><button id="labCopy" type="button">Copy details</button></div></div>
+</section>
+<p class="note">Works without logging in. Nothing is sent anywhere. Changes apply instantly; reload the stream if it was open before installing.</p>
+<script src="popup.js"></script>
+</body></html>

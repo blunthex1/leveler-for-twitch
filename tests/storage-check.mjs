@@ -1,0 +1,20 @@
+// Storage check: read-only report of volume-related site-data entries. Usage: node storage-check.mjs <dist> <host> <message>
+import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
+const [, , EXT, HOST, MSG] = process.argv;
+let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${d}`); if (!c) bad++; };
+const ctx = await chromium.launchPersistentContext('/tmp/sc' + Date.now(), { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+await ctx.route(new RegExp(HOST.replace(/\./g, '\\.') + '/'), (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<video id="v"></video>' }));
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/manifest.json`);
+const p = await ctx.newPage(); await p.goto(`https://${HOST}/zpapz`); await p.waitForTimeout(800);
+await p.evaluate(() => { localStorage.setItem('volume', '0.5'); localStorage.setItem('video-muted', '{"default":false}'); localStorage.setItem('other', 'x'); });
+const r = await pg.evaluate(async (m) => { const tabs = await chrome.tabs.query({}); const t = tabs.find((t) => /zpapz$/.test(t.url)); return await chrome.tabs.sendMessage(t.id, { [m]: true }); }, MSG);
+console.log(r);
+ok('reports the volume key and value', /volume = 0\.5/.test(r));
+ok('reports the muted key', /video-muted = /.test(r));
+ok('lists all key names', /all key names: .*other/.test(r));
+ok('reports the video element', /video element: volume/.test(r));
+const after = await p.evaluate(() => [localStorage.getItem('volume'), localStorage.length, document.getElementById('v').volume]);
+ok('read-only: nothing changed', after[0] === '0.5' && after[1] === 3 && after[2] === 1, JSON.stringify(after));
+await ctx.close(); if (bad) { console.log(`${bad} FAILED`); process.exit(1); } console.log('ALL PASS');

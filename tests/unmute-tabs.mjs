@@ -1,0 +1,16 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { readFileSync } from 'node:fs';
+const EXT = process.argv[2];
+const PAGE = `<html><body><video id="vv" src="/m.webm" autoplay loop></video><button data-a-target="player-mute-unmute-button" aria-label="Unmute (m)" onclick="document.getElementById('vv').muted=false;this.setAttribute('aria-label','Mute (m)')">M</button><script>setTimeout(()=>{document.getElementById("vv").muted=true;document.querySelector("button").setAttribute("aria-label","Unmute (m)")},2000)</script></body></html>`;
+const ctx = await chromium.launchPersistentContext('/tmp/um' + Date.now(), { headless: true, channel: 'chromium', args: ['--autoplay-policy=no-user-gesture-required', `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+await ctx.route(/twitch\.tv\/m\.webm/, (r) => r.fulfill({ contentType: 'video/webm', body: readFileSync('/tmp/q.webm') }));
+await ctx.route(/twitch\.tv\/(?!m\.webm)/, (r) => r.fulfill({ contentType: 'text/html', body: PAGE }));
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/popup.html`);
+await pg.click('[data-tab=hide]'); const hv = await pg.isVisible('#hide'), av = await pg.isVisible('#boost');
+await pg.click('[data-tab=player]'); await pg.check('#autoUnmute'); await pg.waitForTimeout(300);
+console.log('tabs: hide visible', hv, '(true) boost visible on hide tab', av, '(false)');
+const p = await ctx.newPage(); await p.goto('https://www.twitch.tv/x'); await p.waitForTimeout(5000);
+console.log('muted after load', await p.evaluate(() => document.getElementById('vv').muted), '(want false)');
+await ctx.close();

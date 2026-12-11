@@ -1,0 +1,14 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const EXT = process.argv[2];
+const PAGE = `<html><body><nav data-a-target="top-nav-container" style="height:5rem">N</nav><button data-a-target="player-theatre-mode-button" aria-label="Theatre Mode (alt+t)" onclick="if(!window.ready)return;this.setAttribute('aria-label','Exit Theatre Mode (alt+t)');window.n=(window.n||0)+1">T</button><video id="vv" src="/m.webm" preload="auto"></video><script>setTimeout(()=>window.ready=true,3000)</script></body></html>`;
+const ctx = await chromium.launchPersistentContext('/tmp/th' + Date.now(), { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+import { readFileSync } from 'node:fs';
+await ctx.route(/twitch\.tv\/m\.webm/, (r) => r.fulfill({ contentType: 'video/webm', body: readFileSync('/tmp/q.webm') }));
+await ctx.route(/twitch\.tv\/(?!m\.webm)/, (r) => r.fulfill({ contentType: 'text/html', body: PAGE }));
+const pg = await ctx.newPage(); await pg.goto('chrome://extensions'); await pg.waitForTimeout(400);
+const id = await pg.evaluate(() => document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list')?.shadowRoot?.querySelector('extensions-item')?.id);
+await pg.goto(`chrome-extension://${id}/manifest.json`);
+await pg.evaluate(() => chrome.storage.local.set({ levelerSettings: { autoTheatre: true, hide: { header: true } } }));
+const p = await ctx.newPage(); await p.goto('https://www.twitch.tv/x'); await p.waitForTimeout(6000);
+console.log(await p.evaluate(() => [document.getElementById('vv') && document.getElementById('vv').readyState, window.ready, document.querySelector('button').getAttribute('aria-label'), document.documentElement.outerHTML.slice(0,200)]));console.log('clicks', await p.evaluate(() => window.n), '(want 1) nav height', await p.evaluate(() => document.querySelector('nav').getBoundingClientRect().height), '(want 0)');
+await ctx.close();
