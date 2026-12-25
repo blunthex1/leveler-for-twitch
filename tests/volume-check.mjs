@@ -16,5 +16,5 @@ await ext.evaluate(() => chrome.storage.local.set({ levelerSettings: { fullVolum
 const r2 = await ask(); ok('after off: setting off, saved volume put back', /is off/.test(r2) && /not saved/.test(r2.split(' > ')[1]), r2.split(' > ')[1]);
 // popup page loads with Volume check first
 const pp = await ctx.newPage(); await pp.goto(`chrome-extension://${id}/popup.html`);
-const names = await pp.evaluate(() => [...document.querySelectorAll('.lab b')].map((b) => b.textContent)); ok('popup order', names.join('|') === 'Volume check|Storage check|Sort check|Language filter check|Labeled-content check', names.join('|'));
+const names = await pp.evaluate(() => [...document.querySelectorAll('.lab b')].map((b) => b.textContent)); ok('popup order', names.join('|') === 'Chat top check|Volume check|Storage check|Sort check|Language filter check|Labeled-content check', names.join('|'));
 await ctx.close(); if (bad) { console.log(bad + ' FAILED'); process.exit(1); } console.log('ALL PASS');

@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;--bg:#fff;--fg:#0e0e10;--mut:#5c5c66;--line:#d9d9e0;--card:#efeff1;--acc:#772ce8;--acc-text:#772ce8;--on-acc:#fff;--off:#b8b8c2}
 /* Twitch purple: #9147ff for fills (toggles, selected button, slider), the lighter #bf94ff for text and thin lines on the dark background so they stay readable */
 @media (prefers-color-scheme:dark){:root{--bg:#0e0e10;--fg:#efeff1;--mut:#adadb8;--line:#2f2f35;--card:#1f1f23;--acc:#9147ff;--acc-text:#bf94ff;--on-acc:#fff;--off:#53535f}}
-body{margin:0;width:320px;background:var(--bg);color:var(--fg);font:14px/1.4 Roboto,Arial,sans-serif}
+body{margin:0;width:420px;padding-bottom:6px;background:var(--bg);color:var(--fg);font:14px/1.4 Roboto,Arial,sans-serif}
 header{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}h1{font-size:15px;margin:0}#v{color:var(--mut);font-size:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
 .row.col{flex-direction:column;align-items:stretch}.row small{display:block;color:var(--mut);font-size:12px}
@@ -38,3 +38,30 @@ button{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 .note.flat{border-top:0;padding-top:2px}
 
 .row select#accent{width:auto;margin:0}
+
+/* ---- card look (menu concept): rounded cards per setting, a pill tab bar, a search box, chips for languages, a dot on what you changed ---- */
+body{font-family:Inter,Roboto,system-ui,Arial,sans-serif}
+header{padding:16px 16px 6px;align-items:baseline}h1{font-size:18px;font-weight:700}header .auto{margin-left:auto;color:var(--mut);font-size:12px}
+.search{display:flex;align-items:center;gap:10px;margin:8px 16px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--fg);font:14px inherit}
+.tabs{gap:4px;padding:4px;margin:4px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tabs button{border:0;border-radius:8px;padding:0;height:32px;font-size:13px;font-weight:500;color:var(--mut)}
+.tabs button.on{background:var(--acc);color:var(--on-acc);font-weight:700;border-bottom-color:transparent}
+section[data-panel]{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+section[data-panel] .row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+section[data-panel] .row b{font-size:15px;font-weight:600}
+section[data-panel] .row small{font-size:13px;line-height:18px;margin-top:4px}
+section[data-panel] .row.sub{padding-top:2px;margin-top:-11px;border-top-left-radius:0;border-top-right-radius:0;border-top:0}
+section[data-panel] #autoLimits{padding-top:12px}
+.row.col select,select{height:40px;border-radius:10px;background:var(--bg);font-size:14px;padding:0 12px}
+.sec{border-top:0;padding:8px 2px 0}.note.flat{border-top:0;padding:0 2px}
+.note{border-top:0;padding:8px 18px 4px}
+.hrow{padding:9px 0;border-top:1px solid var(--line)}.hrow:first-child{border-top:0}.hrow span{font-size:14px}
+.langs{grid-template-columns:1fr 1fr;gap:6px;max-height:210px;padding:0;background:none;border:0}
+.langs label{height:36px;box-sizing:border-box;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;gap:10px}
+.langs label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+#langExtra{height:40px;border-radius:10px;background:var(--bg);font-size:14px;padding:0 12px}
+.lab+div pre{max-height:140px}
+.row.chg>span:first-child>b::after,.row.chg .lab>span:first-child>b::after,.hrow.chg>span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--acc);vertical-align:middle}
+.legend{margin:6px 18px 0;color:var(--mut);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block}
+.found{display:none!important}

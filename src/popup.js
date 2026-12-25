@@ -36,6 +36,7 @@ function checker(pre, msg, summarize, wait) {
   cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(out.textContent); cp.textContent = 'Copied'; } catch { const g = document.createRange(); g.selectNodeContents(out); getSelection().removeAllRanges(); getSelection().addRange(g); cp.textContent = 'Selected: press Ctrl+C'; } setTimeout(() => { cp.textContent = 'Copy details'; }, 1800); });
 }
 const bad = /not found|no "|error|still reads|still unticked|unticked'|already running|no language/;
+checker('tp', 'tlTopNow', (r) => /boxes found by the wording "... to take #N": 0/.test(r) ? 'Nothing found: Copy details and send them.' : /\(hidden\)/.test(r) ? 'Found and hidden.' : 'Found: see the details.', 'a moment');
 checker('lab', 'tlLabeledNow', (r) => /switch now reads off/.test(r) ? 'Turned off. The page reloads once.' : /already off/.test(r) ? 'Already off, nothing to change.' : bad.test(r) ? 'Did not work: see the details.' : 'Done: see the details.', 'about 10 seconds');
 checker('vo', 'tlVolNow', (r) => /saved volume[^>]*: 1(?= >|$)/.test(r) ? 'Saved volume is 100%.' : 'Saved volume is not 100%: see the details.', 'a moment');
 checker('st', 'tlStoreNow', (r) => /= /.test(r) ? 'Found volume entries: Copy details and send them.' : 'No volume entry found: Copy details anyway.', 'a moment');
@@ -50,7 +51,7 @@ function showTab(n) {
   for (const p of document.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== n;
   try { localStorage.setItem('tab', n); } catch {}
 }
-for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => { clearSearch(); showTab(b.dataset.tab); }); // a tab ends the search (what didn't match stayed hidden)
 try { const t = localStorage.getItem('tab'); showTab(document.querySelector('#tabs button[data-tab="' + t + '"]') ? t : 'audio'); } catch { showTab('audio'); } // (an old saved tab name that no longer exists opens Audio)
 function render() {
   $('accent').value = s.accent;
@@ -71,6 +72,7 @@ function render() {
   $('autoMaxOut').textContent = dbLabel(s.autoMax); $('autoMinOut').textContent = dbLabel(s.autoMin);
   for (const r of document.querySelectorAll('input[type=range]')) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
   $('autoLimits').classList.toggle('off', !s.autoVolume); // the limits only matter with auto volume on
+  markChanged();
 }
 $('fullVolume').addEventListener('change', (e) => save({ fullVolume: e.target.checked }));
 $('enabled').addEventListener('change', (e) => save({ enabled: e.target.checked }));
@@ -90,10 +92,38 @@ $('file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const j = JSON.parse(await f.text()); const o = j && j.leveler === 1 ? j.settings : null;
-    if (!o || typeof o !== 'object') throw new Error('not a Leveler settings file');
+    if (!o || typeof o !== 'object' || (j.app && j.app !== 'twitch')) throw new Error('not a Leveler for Twitch settings file'); // (Leveler for Kick writes app: 'kick')
     s = sanitize(o); await chrome.storage.local.set({ [KEY]: s }); render(); say('Settings imported.');
   } catch (err) { say('Could not import: ' + err.message); }
   e.target.value = '';
 });
 $('v').textContent = 'v' + chrome.runtime.getManifest().version;
 chrome.storage.local.get(KEY).then((d) => { s = sanitize(d[KEY] || DEFAULTS); render(); });
+
+// a purple dot on every setting that differs from the default
+function markChanged() {
+  const D = DEFAULTS, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const pairs = { fullVolume: s.fullVolume, enabled: s.enabled, autoVolume: s.autoVolume, boost: s.boost, strength: s.strength, autoMature: s.autoMature, showLabeled: s.showLabeled, sidebar: s.sidebar, autoTheatre: s.autoTheatre, autoUnmute: s.autoUnmute, quality: s.quality, sort: s.sort, languages: s.languages, accent: s.accent };
+  for (const [k, v] of Object.entries(pairs)) { const el = k === 'strength' ? $('strength') : k === 'languages' ? $('languages') : $(k); const row = el && el.closest('.row'); if (row) row.classList.toggle('chg', !same(v, D[k])); }
+  $('autoLimits').classList.toggle('chg', !same([s.autoMax, s.autoMin], [D.autoMax, D.autoMin]));
+  for (const i of document.querySelectorAll('#hide input')) i.closest('.hrow').classList.toggle('chg', !!s.hide[i.dataset.k]);
+}
+// search: while something is typed, every tab's matching settings are shown together
+const searchBox = $('q');
+function clearSearch() {
+  searchBox.value = '';
+  for (const e of document.querySelectorAll('.found')) e.classList.remove('found');
+}
+function runSearch() {
+  const q = searchBox.value.trim().toLowerCase();
+  if (!q) { clearSearch(); showTab(localStorage.getItem('tab') || 'audio'); return; }
+  let any = false;
+  for (const p of document.querySelectorAll('[data-panel]')) {
+    let n = 0;
+    for (const r of p.querySelectorAll('.row, .hrow, .sec, .note.flat')) { const hit = r.matches('.sec, .note.flat') ? false : r.textContent.toLowerCase().includes(q); r.classList.toggle('found', !hit); if (hit) n++; }
+    p.hidden = n === 0; if (n) any = true;
+  }
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.remove('on');
+  void any;
+}
+searchBox.addEventListener('input', runSearch);

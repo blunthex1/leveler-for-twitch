@@ -15,7 +15,7 @@ export const HIDE = {
   bits: 'Bits button', points: 'Channel points', subscribe: 'Subscribe button', gift: 'Gift a sub',
   follow: 'Follow button', clip: 'Clip button', raids: 'Raid banners', prime: 'Prime / Turbo promos',
   recommended: 'Recommended channels (left bar)', chat: 'Chat',
-  overlay: 'Video overlays (extensions)', highlights: 'Chat top banners (drops, sub offers)', tips: 'Tip pop-ups in chat (e.g. animated emotes)', login: 'Log in / Sign up buttons',
+  overlay: 'Video overlays (extensions)', highlights: 'Chat top banners (drops, sub offers)', leaderboard: 'Chat top: leaderboard (bits / gifted subs)', emoteBtn: 'Chat box: Emote picker button', chatButtons: 'Chat box: bottom buttons row (settings, Chat)', tips: 'Tip pop-ups in chat (e.g. animated emotes)', login: 'Log in / Sign up buttons',
   igdb: 'View on IGDB button', chatad: 'Video ad panel above chat', header: 'Top header bar (on video pages)', homeCarousel: 'Home page carousel (and stops its video)', recaps: 'Recent Recaps row (home and browse pages)',
 };
 // 'auto' leaves Twitch alone; the rest are Twitch's own quality ids ('chunked' = Source).

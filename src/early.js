@@ -26,16 +26,16 @@ function volumeStart(on) {
 
 let ready = false; // the saved settings have been read (until then S is the empty default, which must not look like "language filter turned off")
 function apply(s) {
+  if (!ready || s.sidebar !== S.sidebar) { sb.done = false; sb.tries = 0; sb.start = now(); } // a changed choice applies to the page that is open (any other setting leaves a bar you opened yourself alone)
   S = s; ready = true;
   volumeStart(s.fullVolume);
   for (const k of Object.keys(HIDE)) { if (s.hide[k]) root.setAttribute('tl-' + k, ''); else root.removeAttribute('tl-' + k); }
   if (s.sidebar === 'hide') root.setAttribute('tl-sidebar', ''); else root.removeAttribute('tl-sidebar'); // CSS hides the whole bar
-  sb.done = false; sb.tries = 0; sb.start = now(); // a changed choice applies to the page that is open
   langSoon(true); sortSoon(true); collapseSoon(); matureSoon(); recapSoon();
   labeledCheck(applied && s.showLabeled && !prevLabeled); prevLabeled = s.showLabeled; applied = true; // turning the switch on (not just loading a page with it on) checks right away
   quality(s.quality);
   stopHome(!!s.hide.homeCarousel);
-  for (const k of ['tips', 'recaps']) if (!s.hide[k]) for (const e of document.querySelectorAll('[tl-gone="' + k + '"]')) e.removeAttribute('tl-gone'); // each switch only un-hides what it hid
+  for (const k of ['tips', 'recaps', 'leaderboard']) if (!s.hide[k]) for (const e of document.querySelectorAll('[tl-gone="' + k + '"]')) e.removeAttribute('tl-gone'); // each switch only un-hides what it hid
   schedule();
 }
 chrome.storage.local.get(KEY).then((d) => apply(sanitize(d[KEY])));
@@ -145,7 +145,6 @@ async function labeledCheck(force, manual) {
     const sw = await waitFor(labSw, 4000);
     if (!sw) { step('Labeled Content switch not found; switches seen: ' + [...document.querySelectorAll('input[role="switch"]')].map((i) => (i.closest('[data-a-target]') || i).getAttribute('data-a-target') + '/' + rowText(i).slice(0, 40)).join(' | ')); return; }
     miss = false;
-    try { localStorage.setItem('tl-labeled-seen', '1'); } catch {}
     step('switch found, ' + (sw.hasAttribute('aria-checked') ? 'aria-checked=' + sw.getAttribute('aria-checked') : 'checked=' + sw.checked) + '; html: ' + (sw.closest('label') || sw.parentElement || sw).outerHTML.slice(0, 400) + ' | row: ' + rowText(sw).slice(0, 80));
     const isOn = () => (sw.hasAttribute('aria-checked') ? sw.getAttribute('aria-checked') === 'true' : sw.checked); // Twitch keeps aria-checked in step with the switch
     if (isOn()) {
@@ -160,6 +159,7 @@ async function labeledCheck(force, manual) {
   } catch (e) { step('error: ' + (e && e.message)); } finally {
     try { if (menuBtn && menuBtn.getAttribute('aria-expanded') === 'true') menuBtn.click(); } catch {}
     setTimeout(() => root.removeAttribute('tl-probe'), 400);
+    try { localStorage.setItem('tl-labeled-seen', '1'); } catch {} // also after a miss: without it the menu was opened again on every page
     try { await chrome.storage.local.set({ tlLabeled: { at: miss ? now() - 864e5 + 36e5 : flipped ? now() - 864e5 + 6e4 : now() } }); } catch {} // a miss is tried again in an hour
     labBusy = false;
   }
@@ -205,25 +205,25 @@ async function lgOpen(btn, name) {
 const lgPrev = () => { try { return JSON.parse(lgMark() || '[]'); } catch { return []; } };
 async function langRun(manual) {
   if (window !== window.top || lg.busy || so.busy || (!S.languages.length && !lgPrev().length)) return lg.busy || so.busy ? 'already running' : 'no language chosen in the popup';
-  lg.busy = true; lg.log = []; let btn = null, done = false;
+  lg.busy = true; lg.log = []; let btn = null, done = false; const want = [...S.languages]; // as chosen now: the setting can change while this runs
   try {
     btn = await waitFor(lgButton, manual ? 4000 : 1500);
     if (!btn) { lgStep('"Language" button not found; buttons seen: ' + [...document.querySelectorAll('button.tw-select-button, button[aria-haspopup="true"]')].slice(0, 8).map((x) => (x.textContent || '').trim().slice(0, 30)).join(' | ')); return lg.log.join(' > '); }
     lgStep('language button found');
     root.setAttribute('tl-probe', '');
     if (btn.getAttribute('aria-expanded') !== 'true') btn.click();
-    const probe = S.languages[0] || lgPrev()[0];
+    const probe = want[0] || lgPrev()[0];
     const first = await waitFor(() => lgBox(probe), 4000);
     if (!first) { lgStep('no "' + probe + '" box; boxes seen: ' + [...document.querySelectorAll('input.tw-checkbox__input')].slice(0, 6).map((i) => (lgLabel(i) || {}).textContent).join(', ')); return lg.log.join(' > '); }
     const prev = lgPrev();
     done = true;
-    for (const n of prev) if (!S.languages.includes(n)) { const b = await lgOpen(btn, n); if (b && b.checked) await lgSet(b, false, n); } // languages dropped from the setting are unticked
-    for (const n of S.languages) { const b = await lgOpen(btn, n); if (!b) { lgStep('no "' + n + '" box'); done = false; continue; } if (!(await lgSet(b, true, n))) done = false; }
+    for (const n of prev) if (!want.includes(n)) { const b = await lgOpen(btn, n); if (b && b.checked) await lgSet(b, false, n); } // languages dropped from the setting are unticked
+    for (const n of want) { const b = await lgOpen(btn, n); if (!b) { lgStep('no "' + n + '" box'); done = false; continue; } if (!(await lgSet(b, true, n))) done = false; }
     await sleep(300);
   } catch (e) { lgStep('error: ' + (e && e.message)); done = false; } finally {
     try { btn = lgButton() || btn; if (btn && btn.getAttribute('aria-expanded') === 'true') { btn.click(); await sleep(250); if (btn.getAttribute('aria-expanded') === 'true') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true })); } } catch {}
     setTimeout(() => root.removeAttribute('tl-probe'), 400);
-    if (done) { try { localStorage.setItem('tl-lang', lgKey(S.languages)); } catch {} }
+    if (done) { try { localStorage.setItem('tl-lang', lgKey(want)); } catch {} }
     lg.busy = false; lg.ok = done;
     if (!manual && (S.languages.length || lgPrev().length) && lgMark() !== lgKey(S.languages)) setTimeout(() => langSoon(true), 500); // the choice changed while this ran: go again
   }
@@ -273,8 +273,9 @@ async function sortRun(manual) {
   } catch (e) { soStep('error: ' + (e && e.message)); done = false; } finally {
     try { btn = soButton() || btn; if (soOpen(btn)) { btn.click(); await sleep(250); if (soOpen(btn)) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true })); } } catch {}
     setTimeout(() => root.removeAttribute('tl-probe'), 400);
-    if (done) so.done = location.pathname;
+    if (done && want === S.sort) so.done = location.pathname;
     so.busy = false; so.ok = done;
+    if (want !== S.sort) setTimeout(() => sortSoon(true), 500); // the choice changed while this ran: go again
   }
   return so.log.join(' > ');
 }
@@ -332,8 +333,8 @@ function volumeReport() {
 try { chrome.runtime.onMessage.addListener((m, _s, reply) => { if (m && m.tlVolNow && window === window.top) reply(volumeReport()); }); } catch {}
 // ---- things that need the page to exist: only watched while a switch that needs them is on ----
 const needsWatch = () => S.autoTheatre || S.autoUnmute || S.hide.header;
-const needsTips = () => S.hide.tips;
-let timer = null, sweepQ = false, watchQ = false;
+const needsTips = () => S.hide.tips || S.hide.leaderboard;
+let timer = null, sweepQ = false, watchQ = false, lbQ = false;
 function schedule() { // poll only while there is still work; the observer wakes things up on page changes
   if (needsWatch() && !timer) timer = setInterval(watch, 1000);
   else if (!needsWatch() && timer) { clearInterval(timer); timer = null; if (!S.hide.header) root.removeAttribute('tl-watch'); }
@@ -346,13 +347,44 @@ new MutationObserver(() => {
   if (S.sidebar === 'collapse' && !sb.done) collapseSoon();
   if (S.hide.recaps) recapSoon();
   if (needsWatch() && !watchQ) { watchQ = true; setTimeout(() => { watchQ = false; if (st.path !== location.pathname && !timer) timer = setInterval(watch, 1000); watch(); }, 500); }
+  if (S.hide.leaderboard && !lbQ) { lbQ = true; requestAnimationFrame(() => { lbQ = false; lbSweep(true); }); } // the box is cheap to spot by its shape: hide it on the very next frame, not after the 1 s sweep
   if (needsTips() && !sweepQ) { sweepQ = true; setTimeout(() => { sweepQ = false; sweep(); }, 1000); }
 }).observe(root, { childList: true, subtree: true });
 
 // "Tip pop-ups": small balloons in chat have no stable hook, so match their wording and hide the balloon.
 const TIPS = [/can be disabled in\s*settings/i];
+// chat top leaderboard (bits / gifted subs): found by its wording ("Cheer to take #3!", "Gift to take #2") and the box around it is marked
+const LB = /\b(cheer|gift|sub|give)\w*\s+(\d+\s+\w+\s+)?to\s+(take|reach|become)\s+#\d/i;
+function lbFind(shapeOnly) {
+  const out = [], room = document.querySelector('section[data-test-selector="chat-room-component-layout"], .chat-room'); if (!room) return out;
+  const stop = '[data-a-target="chat-input"], textarea, [data-test-selector="chat-scrollable-area__message-container"], .chat-scrollable-area__message-container, .chat-line__message';
+  // the whole box: from a starting element go up as long as the box still holds no chat messages and no chat input (it ends just below where the leaderboard meets the chat),
+  // which takes in the arrows either side of it and the padding around it, not only the inner animated part
+  const up = (el) => { let box = el; while (box.parentElement && box.parentElement !== room && !box.parentElement.querySelector(stop)) box = box.parentElement; return box !== room && !box.querySelector(stop) ? box : null; };
+  const seen = new Set(), add = (box, text) => { if (box && !seen.has(box)) { seen.add(box); out.push({ el: box, text }); } };
+  const w = document.createTreeWalker(room, NodeFilter.SHOW_TEXT); // 1) by its wording (skipped on the fast path: it reads all of chat's text)
+  if (!shapeOnly) for (let n = w.nextNode(); n; n = w.nextNode()) if (LB.test(n.nodeValue || '') && n.parentElement) add(up(n.parentElement), (n.nodeValue || '').trim());
+  // 2) by its shape: the board is empty between its rotating slides (no wording then), but it always has Twitch's transition group and its two arrow buttons
+  for (const g of room.querySelectorAll('.tw-transition-group')) { const box = up(g); if (box && box.querySelectorAll('button').length >= 2) add(box, '(no text at the moment; found by its shape: transition group + arrows)'); }
+  return out;
+}
+function lbSweep(shapeOnly) {
+  if (!S.hide.leaderboard) return;
+  for (const { el } of lbFind(shapeOnly)) if (!el.hasAttribute('tl-gone')) el.setAttribute('tl-gone', 'leaderboard');
+}
+function lbCheck() {
+  const log = [], hits = lbFind(), css = document.querySelectorAll('.chat-room [class*="leaderboard" i], .chat-room [data-test-selector*="leaderboard" i]').length;
+  log.push('switch is ' + (S.hide.leaderboard ? 'on' : 'off'));
+  log.push('elements with "leaderboard" in a class / test id inside chat: ' + css);
+  log.push('boxes found by the wording "... to take #N": ' + hits.length);
+  for (const h of hits.slice(0, 3)) log.push('"' + h.text.slice(0, 40) + '" in <' + h.el.tagName.toLowerCase() + ' class="' + (h.el.className || '').toString().slice(0, 70) + '"> ' + Math.round(h.el.getBoundingClientRect().width) + 'x' + Math.round(h.el.getBoundingClientRect().height) + (h.el.hasAttribute('tl-gone') ? ' (hidden)' : ' (showing)'));
+  if (!hits.length) { const room = document.querySelector('section[data-test-selector="chat-room-component-layout"], .chat-room'); log.push(room ? 'nothing with that wording; the first 400 characters of chat text: ' + (room.innerText || '').replace(/\s+/g, ' ').slice(0, 400) : 'chat not found: open a stream with chat first'); }
+  return log.join(' > ');
+}
+try { chrome.runtime.onMessage.addListener((m, _s, reply) => { if (m && m.tlTopNow && window === window.top) reply(lbCheck()); }); } catch {}
 function sweep() {
-  if (!needsTips()) return;
+  lbSweep();
+  if (!S.hide.tips) return;
   for (const b of document.querySelectorAll('[class*="callout"], [class*="balloon"], [class*="tooltip"], [role="dialog"]')) {
     if (b.hasAttribute('tl-gone') || b.querySelector('textarea, input[type=text], [data-a-target="chat-input"]')) continue;
     const txt = b.textContent || '';
@@ -366,14 +398,25 @@ function sweep() {
 // Browsers may refuse to unmute a video before the page has had a click or key press, and pause it instead (Twitch logs
 // "Unmuting failed and the element was paused"). Auto unmute tries once straight away and backs off if that happens.
 let activeAt = navigator.userActivation?.hasBeenActive ? now() : 0;
+// You press the mute button, move the volume or press "m" yourself: from then on the sound of this stream is yours, auto unmute leaves it alone.
+// (Registered before the listener below: a first click on the page that is on the mute button must not be answered with a press of our own.)
+const VOLUME_CONTROL = 'button[data-a-target="player-mute-unmute-button"], [data-a-target="player-volume-slider"]';
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => {
+  if (!e.isTrusted) return;
+  const el = e.composedPath()[0], at = (q) => !!(el && el.closest && el.closest(q));
+  const key = ev === 'keydown' ? e.key : '';
+  const mine = key ? (!e.ctrlKey && !e.altKey && !e.metaKey && ((/^m$/i.test(key) && !at('input:not([type="range"]), textarea, select') && !(el && el.isContentEditable)) || (/^(Enter| |Arrow\w+|Home|End|PageUp|PageDown)$/.test(key) && at(VOLUME_CONTROL)))) : at(VOLUME_CONTROL);
+  if (mine) { newPage(); st.unmuteDone = true; }
+}, true);
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, (e) => { if (e.isTrusted && !activeAt) { activeAt = now(); watch(); } }, true);
-const st = { path: '', start: 0, theatreDone: false, unmuteDone: false, tLast: 0, uLast: 0 };
+const st = { path: '', start: 0, theatreDone: false, unmuteDone: false, tLast: 0, uLast: 0, tClicks: 0, tLabel: '' };
+function newPage() { if (st.path !== location.pathname) Object.assign(st, { path: location.pathname, start: now(), theatreDone: false, unmuteDone: false, clicked: false, needClick: false, tClicks: 0, tLabel: '' }); }
 // the player's own video first (a preview video may come earlier on the page)
 const playerVideo = () => document.querySelector('[data-a-target="video-player"] video, [data-test-selector="video-player"] video, .video-player video') || document.querySelector('video');
 function theatreButton() { return document.querySelector('button[data-a-target*="theat" i], button[aria-label*="theat" i]'); }
 const busy = () => now() - st.start <= 25000 || (S.autoUnmute && activeAt && now() - activeAt < 25000);
 function watch() {
-  if (st.path !== location.pathname) Object.assign(st, { path: location.pathname, start: now(), theatreDone: false, unmuteDone: false, clicked: false, needClick: false });
+  newPage();
   // Nothing left to do on this channel (and no header switch needing page tracking): stop polling until the page changes.
   if (!S.hide.header && !busy()) { if (timer) { clearInterval(timer); timer = null; } return; }
   const b = theatreButton();
@@ -382,8 +425,10 @@ function watch() {
   const v = playerVideo();
   if (!v || v.readyState < 1) return;
   if (S.autoTheatre && b && !st.theatreDone) {
-    if ((b.getAttribute('aria-label') || '').toLowerCase().startsWith('exit')) st.theatreDone = true; // already in it
-    else if (now() - st.tLast > 1500) { st.tLast = now(); b.click(); }
+    const label = b.getAttribute('aria-label') || '';
+    // Already in it; or our click changed the button's text, which works in every language Twitch is shown in. A text that is neither is pressed 3 times at most.
+    if (/^exit/i.test(label) || (st.tClicks && label !== st.tLabel)) st.theatreDone = true;
+    else if (now() - st.tLast > 1500 && (st.tClicks < 3 || /^theat/i.test(label))) { st.tLast = now(); st.tClicks++; st.tLabel = label; b.click(); }
   }
   if (S.autoUnmute && !st.unmuteDone && (!st.needClick || activeAt) && now() - Math.max(st.start, activeAt) < 25000) {
     const m = document.querySelector('button[data-a-target="player-mute-unmute-button"]');

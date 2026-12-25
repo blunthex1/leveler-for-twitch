@@ -27,3 +27,11 @@ html[tl-probe] [data-popper-placement] { opacity: 0 !important; pointer-events: 
 
 /* the sort list is used invisibly while the extension picks the sort (html[tl-probe]) */
 html[tl-probe] #browse-sort-drop-down-list, html[tl-probe] [role="listbox"] { opacity: 0 !important; pointer-events: none !important; }
+
+/* chat top: the leaderboard (bits / gifted subs: "Cheer to take #3!"). Twitch's class names are generated, so these are guesses on its leaderboard words; the sweep in early.js finds it by its wording and marks it [tl-gone]. */
+html[tl-leaderboard] .chat-room [class*="leaderboard" i], html[tl-leaderboard] [data-test-selector="chat-room-component-layout"] [class*="leaderboard" i],
+html[tl-leaderboard] .chat-room [data-test-selector*="leaderboard" i], html[tl-leaderboard] .chat-room [data-a-target*="leaderboard" i] { display: none !important; }
+
+/* chat box: the emote picker button and the row of buttons under the box (stable hooks: data-a-target / data-test-selector) */
+html[tl-emoteBtn] button[data-a-target="emote-picker-button"] { display: none !important; }
+html[tl-chatButtons] [data-test-selector="chat-input-buttons-container"] { display: none !important; }

@@ -3,7 +3,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
 <title>Leveler for Twitch</title><link rel="stylesheet" href="popup.css"></head>
 <body>
-<header><h1>Leveler for Twitch</h1><span id="v"></span></header>
+<header><h1>Leveler for Twitch</h1><span id="v"></span><span class="auto">Saves automatically</span></header>
+<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search settings" aria-label="Search settings"></label>
 <nav class="tabs" id="tabs"><button data-tab="audio">Audio</button><button data-tab="player">Player</button><button data-tab="browse">Browse</button><button data-tab="hide">Hide</button><button data-tab="tools">Tools</button></nav>
 <section data-panel="audio">
 <label class="row"><span><b>Start streams at 100% volume</b><small>Works on its own, separate from the settings below. Applies when a page loads</small></span><input type="checkbox" id="fullVolume"></label>
@@ -41,6 +42,8 @@
 <p class="note" id="msg" hidden></p>
 <h2 class="sec">Checks</h2>
 <p class="note flat">Each check runs on the page you have open and shows what it found, step by step, with a Copy button. Send the details if something does not work.</p>
+<div class="row col"><div class="lab"><span><b>Chat top check</b><small id="tpSum">Lists what it finds for the leaderboard at the top of chat on the open stream</small></span><span class="btns"><button id="tpNow" type="button">Run</button></span></div>
+<div id="tpBox" hidden><pre id="tpRes"></pre><button id="tpCopy" type="button">Copy details</button></div></div>
 <div class="row col"><div class="lab"><span><b>Volume check</b><small id="voSum">Shows what Twitch has saved for volume and what the player is doing on the open stream</small></span><span class="btns"><button id="voNow" type="button">Run</button></span></div>
 <div id="voBox" hidden><pre id="voRes"></pre><button id="voCopy" type="button">Copy details</button></div></div>
 <div class="row col"><div class="lab"><span><b>Storage check</b><small id="stSum">Read-only: lists the volume entries this site keeps in its site data</small></span><span class="btns"><button id="stNow" type="button">Run</button></span></div>
@@ -52,6 +55,7 @@
 <div class="row col"><div class="lab"><span><b>Labeled-content check</b><small id="labSum">Runs the check on the open Twitch tab and shows each step</small></span><span class="btns"><button id="labNow" type="button">Run</button></span></div>
 <div id="labBox" hidden><pre id="labRes"></pre><button id="labCopy" type="button">Copy details</button></div></div>
 </section>
+<p class="legend"><span class="dot"></span> Purple dot = changed from the default</p>
 <p class="note">Works without logging in. Nothing is sent anywhere. Changes apply instantly; reload the stream if it was open before installing.</p>
 <script src="popup.js"></script>
 </body></html>

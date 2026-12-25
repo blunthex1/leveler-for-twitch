@@ -1,4 +1,8 @@
-# Leveler for Twitch 1.4.5
+# Leveler for Twitch 1.4.6
+
+**Bug fixes (same version):** Auto unmute no longer undoes a mute you press yourself (button, volume slider or the "m" key), also on a stream that started with sound; a mute by Twitch itself is still undone. A left bar you opened yourself stays open when you change another setting. A language or sort changed in the popup while the previous choice is still being picked is no longer lost. When the user menu has no "Labeled Content" entry it is tried again after an hour instead of on every page. Theatre mode no longer switches in and out when Twitch is shown in another language. A Leveler for Kick settings file is refused. Clicking a tab while searching shows the whole tab. Test: `bug-review`.
+
+**1.4.6:** New **Chat box: Emote picker button** and **Chat box: bottom buttons row** switches. New **Chat top: leaderboard (bits / gifted subs)** hide switch (the rotating box at the top of chat with "Cheer to take #3!"). Twitch has no stable hook for it, so it is found by that wording (and by "leaderboard" in a class or test id inside chat) and the box around it is hidden; a **Chat top check** button (Tools tab) lists what it finds. The popup has the new card look: a search box across all tabs, a pill tab bar, a dot on every setting changed from the default, chips for languages.
 
 **Popup layout (same version):** the tabs are now Audio, Player, Browse (sort, language filter, labeled content), Hide and Tools (settings file backup plus the Run check buttons). On every setting with a drop-down the name and explanation sit above the menu, which takes the full width. An old saved tab name opens Audio.
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Leveler for Twitch",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Evens out Twitch stream volume, with auto volume and boost. Also hides chosen buttons and sets stream quality. Works without logging in; sends nothing anywhere.",
   "minimum_chrome_version": "111",
   "permissions": [
